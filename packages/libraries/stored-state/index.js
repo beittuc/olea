@@ -73,10 +73,21 @@ export function asyncStoredState (key, initialState) {
  * Der State kann als sinsitiv makiert werden, wodurch der enthaltende Wert nicht in Logausgeben geschrieben wird.
  * Standartmäßig sind die SecureStoredStates nicht sensitiv markiert.
  *
- * @param {string} key Schlüssel unter welchem der Wert des State geladen und gespeichert wird.
- * @param {*} initialState Initialer Wert des States.
- * @param {boolean} [sensitiv=true] Ist der gespeicherte Wert nicht in den Logs auszugeben?
- * @returns {[state, (newState) => void], () => void}
+ * Der Wert wird per `JSON.stringify` im SecureStore abgelegt und beim Laden per `JSON.parse` wiederhergestellt.
+ * Werte, die sich nicht verlustfrei als JSON darstellen lassen (z. B. Luxon-`DateTime`), liegen nach einem
+ * App-Neustart daher in ihrer JSON-Form (z. B. als ISO-String) vor.
+ *
+ * @param {string} key Schlüssel, unter welchem der Wert des States im SecureStore geladen und gespeichert wird.
+ * @param {*} [initialState=null] Wert, der zurückgegeben wird, solange im SecureStore noch kein Wert abgelegt ist.
+ * @param {boolean} [sensitiv=false] Ist der gespeicherte Wert sensibel? Wenn ja, wird er nicht in Logausgaben geschrieben.
+ * @returns {[*, (newState: *) => void, () => void]}
+ *   Array mit dem aktuellen Wert des States, einer Funktion zum Setzen (und Speichern) eines neuen Wertes
+ *   und einer Funktion zum Löschen des gespeicherten Wertes.
+ * @example
+ * const [token, setToken, deleteToken] = useSecureStoredState('user.token', null, true);
+ *
+ * setToken('abc');   // speichert 'abc' verschlüsselt und aktualisiert den State
+ * deleteToken();     // entfernt den Wert, token ist danach wieder null
  */
 export function useSecureStoredState (key, initialState = null, sensitiv = false) {
   const hookName = useSecureStoredState.name
