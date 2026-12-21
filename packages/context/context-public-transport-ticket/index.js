@@ -92,8 +92,22 @@ function PublicTransportTicketContextProvider({ children }) {
 
     const [ticketBarcode, setTicketBarcode] = useSecureStoredState(ticketBarcodeStoreKey, null);
     const [ticketOwner, setTicketOwner] = useSecureStoredState(ticketOwnerStoreKey, null);
-    const [ticketValidFrom, setTicketValidFrom] = useSecureStoredState(ticketValidFromStoreKey, null);
-    const [ticketValidTo, setTicketValidTo] = useSecureStoredState(ticketValidToStoreKey, null);
+    // Die Gültigkeit wird als ISO-String gespeichert und erst beim Auslesen in ein Luxon-DateTime umgewandelt,
+    // weil useSecureStoredState Werte per JSON ablegt und ein DateTime nach einem App-Neustart nur noch als String vorliegt.
+    // Diese Lösung ist suboptimal, weil der Kontext die Umwandlung selbst übernehmen muss. Sie wird genutzt, bis
+    // useSecureStoredState eigene serialize-/deserialize-Funktionen unterstützt (siehe TODO am JSDoc von
+    // useSecureStoredState in packages/libraries/stored-state/index.js). Danach kann die Umwandlung dorthin wandern.
+    const [ticketValidFromIso, setTicketValidFrom] = useSecureStoredState(ticketValidFromStoreKey, null);
+    const [ticketValidToIso, setTicketValidTo] = useSecureStoredState(ticketValidToStoreKey, null);
+
+    const ticketValidFrom = useMemo(
+        () => ticketValidFromIso ? DateTime.fromISO(ticketValidFromIso) : null,
+        [ticketValidFromIso]
+    );
+    const ticketValidTo = useMemo(
+        () => ticketValidToIso ? DateTime.fromISO(ticketValidToIso) : null,
+        [ticketValidToIso]
+    );
 
     const refreshTicket = useCallback(
         apiProvider && accessToken

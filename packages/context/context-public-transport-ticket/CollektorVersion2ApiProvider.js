@@ -1,5 +1,3 @@
-import { DateTime } from 'luxon';
-
 import HttpApiProvider, { JsonContentType } from '../../libraries/base-api-provider';
 
 
@@ -22,31 +20,15 @@ export default class CollektorVersion2ApiProvider extends HttpApiProvider {
 
     /**
      * Gibt ein ÖPNV-Ticket zurück.
+     * Die Gültigkeitsangaben `validFrom` und `validTo` werden unverändert als ISO-8601-Strings geliefert.
      *
-     * @returns {object} Ein ÖPNV-Ticket.
+     * @returns {Promise<Ticket>} Ein ÖPNV-Ticket.
      */
     getTicket() {
         const getTicketUrl = this.getTicketUrl();
 
         return this.get(getTicketUrl)
-            .then(response => response.json())
-            .then(
-                jsonTicket => {
-                    const ticketValidFromDateTime = jsonTicket?.validFrom
-                        ? DateTime.fromISO(jsonTicket.validFrom)
-                        : null;
-
-                    const ticketValidToDateTime = jsonTicket?.validTo
-                        ? DateTime.fromISO(jsonTicket?.validTo)
-                        : null;
-
-                    return {
-                        ...jsonTicket,
-                        validFrom: ticketValidFromDateTime,
-                        validTo: ticketValidToDateTime,
-                    }
-                }
-            );
+            .then(response => response.json());
     }
 
     /**
