@@ -60,9 +60,20 @@ Per-file source URLs are recorded in the accompanying Quellen.json.
 The original authors retain their rights in the underlying icon designs.
 This file is an OLEA attribution summary, not an upstream NOTICE file.
 
+Generated for OLEA (coding AI)
+------------------------------
+Generated on 2026-12-21 by a coding AI for OLEA.
+These icons are not derived from a third-party icon set.
+Credit: OLEA contributors
+License: Apache-2.0
+
+Files:
+offline.svg, photo-id.svg, ticket.svg, ticket-off.svg.
+
 Scope
 -----
-This notice covers the 44 third-party SVG icons listed above.
+This notice covers the 44 third-party SVG icons and the 4 generated SVG icons
+listed above.
 The separately supplied OPAL logo (opal.svg) is not covered by these
 Apache license statements. This notice grants no rights to that logo.
 Other OLEA dependencies and their notices are outside this file's scope.
