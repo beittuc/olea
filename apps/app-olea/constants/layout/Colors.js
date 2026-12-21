@@ -83,6 +83,27 @@ export const progressBarColorsHighContrast = {
   track: colors.grayLight1
 }
 
+/**
+ * Farben für tonale Status-Kennzeichnungen (Badges/Chips), z. B. „Gültig“ oder „Abgelaufen“.
+ * Anders als `messages` (gesättigte Flächen für Hinweise) sind das dezente Hintergründe mit kräftiger Schrift.
+ * Allgemein gehalten, damit sie von allen Modulen genutzt werden können.
+ * Jede Stufe hat:
+ *  - background: Hintergrundfarbe des Badges
+ *  - text: Schrift- und Iconfarbe des Badges
+ */
+export const statusBadgeColors = {
+  success: { background: '#e3f2e6', text: '#14652a' },
+  info: { background: '#e3eefc', text: '#0b4a8f' },
+  warning: { background: '#fff4cc', text: '#6b5300' },
+  error: { background: '#fdecea', text: '#b3261e' }
+}
+export const statusBadgeColorsHighContrast = {
+  success: { background: '#14652a', text: colors.white },
+  info: { background: '#0b4a8f', text: colors.white },
+  warning: { background: colors.yellow, text: colors.black },
+  error: { background: '#b3261e', text: colors.white }
+}
+
 export const messageColors = {
   errorBackground: colors.red,
   errorText: colors.white,
@@ -144,6 +165,7 @@ export const themeColors = {
   mensaSliderTextColor: colors.black,
   priceTable: priceTableColors,
   progressBar: progressBarColors,
+  statusBadge: statusBadgeColors,
   highlightBackground: colors.primary,
   highlightTextColor: colors.black,
   checkboxChecked: colors.black,
@@ -181,6 +203,7 @@ export const themeColorsHighContrast = {
   iconSubtitle: colors.grayDark1,
   priceTable: priceTableColorsHighContrast,
   progressBar: progressBarColorsHighContrast,
+  statusBadge: statusBadgeColorsHighContrast,
   textLighter: colors.accent,
   overlayColor: addAlpha(colors.primary, 0.65),
   appbarText: colors.white,
@@ -245,6 +268,13 @@ export const themeColorsDark = {
     track: '#383838'
   },
 
+  statusBadge: {
+    success: { background: '#1b3d2c', text: '#8fe0a8' },
+    info: { background: '#1b2f45', text: '#a8c8f0' },
+    warning: { background: '#3d3415', text: '#f5d76e' },
+    error: { background: '#4a1f1c', text: '#ffb4ab' }
+  },
+
   tertiary: '#FF8A85',
   tertiaryText: '#3B1110',
   error: '#FF8A85',
@@ -290,6 +320,13 @@ export const themeColorsDarkHighContrast = {
   progressBar: {
     fill: '#A8F5EB',
     track: '#606060'
+  },
+
+  statusBadge: {
+    success: { background: '#8fe0a8', text: colors.black },
+    info: { background: '#a8c8f0', text: colors.black },
+    warning: { background: '#f5d76e', text: colors.black },
+    error: { background: '#ffb4ab', text: colors.black }
   },
 
   tabs: {
