@@ -77,6 +77,14 @@ export function asyncStoredState (key, initialState) {
  * Werte, die sich nicht verlustfrei als JSON darstellen lassen (z. B. Luxon-`DateTime`), liegen nach einem
  * App-Neustart daher in ihrer JSON-Form (z. B. als ISO-String) vor.
  *
+ * TODO: Langfristig soll der Hook zwei optionale Funktionen als Parameter erhalten:
+ *   - `serialize`: wandelt den Statewert in den String um, der im SecureStore abgelegt wird.
+ *   - `deserialize`: wandelt den im SecureStore abgelegten String wieder in den Statewert um.
+ * Standardmäßig bleiben das `JSON.stringify` und `JSON.parse`. Damit kann der Aufrufer die Normalisierung
+ * vom State zum SecureStore-String und vom SecureStore-String zum State selbst festlegen
+ * (z. B. Luxon-`DateTime` <-> ISO-String), statt den Wert nach dem Laden selbst umwandeln zu müssen
+ * (siehe context-public-transport-ticket).
+ *
  * @param {string} key Schlüssel, unter welchem der Wert des States im SecureStore geladen und gespeichert wird.
  * @param {*} [initialState=null] Wert, der zurückgegeben wird, solange im SecureStore noch kein Wert abgelegt ist.
  * @param {boolean} [sensitiv=false] Ist der gespeicherte Wert sensibel? Wenn ja, wird er nicht in Logausgaben geschrieben.
