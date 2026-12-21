@@ -27,18 +27,18 @@ import CollektorVersion2ApiProvider from './CollektorVersion2ApiProvider';
 /**
  * @typedef Ticket
  * @property {string} barcode URL oder Data-URI für den Ticketbarcode als Bild
- * @property {string} owner
- * @property {date} valid_from
- * @property {date} valid_to
+ * @property {string} owner Name der Inhaberin bzw. des Inhabers
+ * @property {string} validFrom Beginn der Gültigkeit als ISO-8601-String
+ * @property {string} validTo Ende der Gültigkeit als ISO-8601-String
  */
 
 /**
  * @typedef PublicTransportTicketContext
- * @property {string} ticketBarcode Barcode Data-URI/URL
- * @property {string} ticketOwner
- * @property {DateTime|null} ticketValidFrom
- * @property {DateTime|null} ticketValidTo
- * @property {() => Promise<void>} refreshTicket
+ * @property {string|null} ticketBarcode Barcode des Tickets als Data-URI oder URL
+ * @property {string|null} ticketOwner Name der Inhaberin bzw. des Inhabers
+ * @property {DateTime|null} ticketValidFrom Beginn der Gültigkeit
+ * @property {DateTime|null} ticketValidTo Ende der Gültigkeit
+ * @property {(() => Promise<void>)|undefined} refreshTicket Lädt das Ticket neu; undefined, solange kein Access-Token vorliegt
  */
 
 const ticketBarcodeStoreKey = 'publictransportticket.ticketBarcode';
@@ -49,7 +49,16 @@ const ticketValidToStoreKey = 'publictransportticket.ticketValidTo';
 const PublicTransportTicketContext = createContext();
 
 /**
- * Provider for public transport ticket context
+ * Stellt den Kontext des ÖPNV-Ticket-Moduls bereit.
+ * Lädt das Ticket des angemeldeten Nutzers über den Kollektor und legt es verschlüsselt ab,
+ * damit es auch ohne Internetverbindung angezeigt werden kann.
+ *
+ * Die API-URL wird aus `theme.appSettings.modules.publicTransportTicket.api` gelesen
+ * (`production` bzw. `staging`, je nach aktivem Staging-Server).
+ *
+ * @param {object} props
+ * @param {React.ReactNode} props.children Komponenten, die Zugriff auf den Ticket-Kontext erhalten
+ * @returns {JSX.Element}
  */
 function PublicTransportTicketContextProvider({ children }) {
     const componentName = PublicTransportTicketContextProvider.name;
@@ -126,26 +135,26 @@ function PublicTransportTicketContextProvider({ children }) {
 }
 
 /**
- * Liefert den PublicTransportTicketContext zurück.
- * @return {PublicTransportTicketContext} Kontext des Ticket-Modules
+ * Liefert den gesamten Kontext des ÖPNV-Ticket-Moduls zurück.
+ *
+ * @returns {PublicTransportTicketContext} Kontext des ÖPNV-Ticket-Moduls
  * @example
- * const infoContext = usePublicTransportTicketContext();
+ * const { ticketBarcode, refreshTicket } = usePublicTransportTicketContext();
  */
 function usePublicTransportTicketContext() {
     return useContext(PublicTransportTicketContext);
 }
 
 /**
- * Liefert alle noch austehenden Infos zurück.
- * Austehende Infos sind noch nicht als angezeigt markiert.
+ * Liefert das gespeicherte ÖPNV-Ticket und eine Funktion zum Neuladen als Array zurück.
  *
  * @returns {[
- *     barcode: string|undefined,
- *     owner: string|undefined,
- *     validForm: DateTime|null,
- *     validTo: DateTime|null,
- *     refreshTicket: () => Promise<void>|undefined,
- * ]}
+ *     ticketBarcode: string|null|undefined,
+ *     ticketOwner: string|null|undefined,
+ *     ticketValidFrom: DateTime|null|undefined,
+ *     ticketValidTo: DateTime|null|undefined,
+ *     refreshTicket: (() => Promise<void>)|undefined,
+ * ]} Barcode, Inhaber:in, Beginn und Ende der Gültigkeit sowie eine Funktion zum Neuladen des Tickets
  * @example
  * const [
  *     ticketBarcode,
@@ -153,14 +162,13 @@ function usePublicTransportTicketContext() {
  *     ticketValidFrom,
  *     ticketValidTo,
  *     refreshTicket,
- *     refreshTicket
  * ] = usePublicTransportTicket();
  *
  * useEffect(
  *     () => {
- *         refreshInfos?.()
+ *         refreshTicket?.();
  *     },
- *     [refreshInfos]
+ *     [refreshTicket]
  * );
  */
 function usePublicTransportTicket() {
