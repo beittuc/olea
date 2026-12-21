@@ -103,6 +103,47 @@ export default function (theme) {
             width: '100%',
             height: '100%',
         },
+        liveBand: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: paddings.small,
+            minHeight: 40,
+            paddingHorizontal: paddings.small,
+            paddingVertical: paddings.xsmall,
+            borderRadius: theme.roundness,
+            // Gleiche Farbe wie die App-Bar; folgt damit auch der vom Nutzer gewählten Akzentfarbe.
+            backgroundColor: colors.appbarBackground,
+        },
+        liveIndicator: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: paddings.xsmall,
+        },
+        liveDot: {
+            width: 8,
+            height: 8,
+            borderRadius: 4,
+            backgroundColor: colors.appbarIconColor ?? colors.appbarText,
+        },
+        liveLabel: {
+            ...fonts.bold,
+            fontSize: fontSizes.s,
+            letterSpacing: 1,
+            color: colors.appbarText,
+        },
+        liveTime: {
+            ...fonts.medium,
+            fontSize: fontSizes.xl,
+            lineHeight: lineHeights.xl,
+            fontVariant: ['tabular-nums'],
+            color: colors.appbarText,
+        },
+        liveDate: {
+            ...fonts.regular,
+            fontSize: fontSizes.itemText,
+            color: colors.appbarText,
+        },
         details: {
             gap: paddings.xsmall,
         },

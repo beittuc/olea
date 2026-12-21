@@ -30,9 +30,11 @@ import {
     useWindowDimensions,
 } from 'react-native';
 
-import { useTheme, Text, Button, Chip, Card, ProgressBar } from 'react-native-paper';
+import { useTheme, Text, Button, Chip, Card, ProgressBar, Surface } from 'react-native-paper';
 import { useFocusEffect } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
+
+import { DateTime } from 'luxon';
 
 import AppbarComponent from '../../components/AppBar';
 import IconsOpenasist from '../../libraries/icons-openasist';
@@ -142,6 +144,53 @@ function ValidityProgress({ validity, styles }) {
 }
 
 /**
+ * Live-Leiste mit sekündlich aktualisierter Uhrzeit und Datum.
+ * Sie macht für Kontrollierende sichtbar, dass das Ticket live in der App angezeigt wird und kein Screenshot ist.
+ * Die Leiste hat einen eigenen Timer, damit nicht die gesamte Ansicht jede Sekunde neu gerendert wird.
+ * Uhrzeit und Datum werden immer deutsch formatiert, weil das Deutschlandticket nur in Deutschland gültig ist.
+ *
+ * @param {object} props
+ * @param {object} props.styles Styles der Ansicht
+ * @returns {JSX.Element}
+ */
+function LiveBand({ styles }) {
+    const { t } = useTranslation();
+    const [now, setNow] = useState(() => DateTime.now());
+
+    useEffect(
+        () => {
+            const interval = setInterval(() => setNow(DateTime.now()), 1000);
+            return () => clearInterval(interval);
+        },
+        []
+    );
+
+    const time = now.setLocale('de').toFormat('HH:mm:ss');
+    const date = now.setLocale('de').toFormat('ccc, dd.MM.yyyy');
+
+    return (
+        <Surface
+            style={styles.liveBand}
+            accessible={true}
+            accessibilityLabel={t('accessibility:publictransportticket.liveTime', { time, date })}
+        >
+            <View style={styles.liveIndicator}>
+                <View style={styles.liveDot} />
+                <Text style={styles.liveLabel}>
+                    {t('publictransportticket:live')}
+                </Text>
+            </View>
+            <Text style={styles.liveTime}>
+                {time}
+            </Text>
+            <Text style={styles.liveDate}>
+                {date}
+            </Text>
+        </Surface>
+    );
+}
+
+/**
  * Hinweis, dass die Ansicht durch Herunterziehen aktualisiert werden kann.
  *
  * @param {object} props
@@ -165,7 +214,7 @@ function PullToRefreshHint({ styles }) {
 /**
  * Ansicht des Deutschlandtickets (ÖPNV-Ticket) des angemeldeten Nutzers.
  *
- * Zeigt Barcode, Inhaber:in und Gültigkeit des Tickets mit Status-Chip („Gültig“, „Noch nicht gültig“,
+ * Zeigt Barcode, Live-Leiste, Inhaber:in und Gültigkeit des Tickets mit Status-Chip („Gültig“, „Noch nicht gültig“,
  * „Abgelaufen“) und Fortschrittsbalken an. Das Ticket wird beim Fokussieren der Ansicht, beim Zurückkehren
  * in die App und per Pull-to-Refresh neu geladen.
  *
@@ -292,6 +341,8 @@ export default function PublicTransportTicketView() {
                                                 accessibilityLabel={t('accessibility:publictransportticket.barcode')}
                                             />
                                         </Card>
+
+                                        <LiveBand styles={styles} />
 
                                         <View style={styles.details}>
                                             <View>
