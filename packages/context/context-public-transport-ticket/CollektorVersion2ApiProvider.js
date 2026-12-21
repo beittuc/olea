@@ -1,4 +1,5 @@
 import HttpApiProvider, { JsonContentType } from '../../libraries/base-api-provider';
+import { TicketNotFoundError } from './ProviderErrors';
 
 
 
@@ -22,13 +23,23 @@ export default class CollektorVersion2ApiProvider extends HttpApiProvider {
      * Gibt ein ÖPNV-Ticket zurück.
      * Die Gültigkeitsangaben `validFrom` und `validTo` werden unverändert als ISO-8601-Strings geliefert.
      *
+     * Hat der Nutzer kein Ticket (HTTP 404), wird ein {@link TicketNotFoundError} ausgelöst.
+     *
      * @returns {Promise<Ticket>} Ein ÖPNV-Ticket.
      */
     getTicket() {
         const getTicketUrl = this.getTicketUrl();
 
         return this.get(getTicketUrl)
-            .then(response => response.json());
+            .then(
+                response => {
+                    if (response.status === 404) {
+                        throw new TicketNotFoundError();
+                    } else {
+                        return response.json();
+                    }
+                }
+            );
     }
 
     /**
