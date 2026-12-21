@@ -391,5 +391,42 @@
   },
   "warning": {
     "noConnection": "Keine Internetverbindung"
+  },
+  "publictransportticket": {
+    "title": "Deutschlandticket",
+    "ticketName": "Deutschlandticket",
+    "holder": "Inhaber:in",
+    "validFrom": "Gültig ab",
+    "validTo": "Gültig bis",
+    "status": {
+      "valid": "Gültig",
+      "notYetValid": "Noch nicht gültig",
+      "expired": "Abgelaufen"
+    },
+    "daysLeft": "noch {{count}} Tag",
+    "daysLeft_plural": "noch {{count}} Tage",
+    "startsInDays": "beginnt in {{count}} Tag",
+    "startsInDays_plural": "beginnt in {{count}} Tagen",
+    "expiredSinceDays": "seit {{count}} Tag abgelaufen",
+    "expiredSinceDays_plural": "seit {{count}} Tagen abgelaufen",
+    "live": "LIVE",
+    "photoIdHint": "Nur gültig mit amtlichem Lichtbildausweis",
+    "pullToRefresh": "Zum Aktualisieren nach unten ziehen",
+    "offline": {
+      "title": "Offline",
+      "text": "Ticket aus dem Speicher, weiterhin gültig.",
+      "textNotValid": "Ticket aus dem Speicher."
+    },
+    "login": {
+      "title": "Ihr Deutschlandticket",
+      "text": "Melden Sie sich mit Ihrem Hochschul-Login an, um Ihr Ticket anzuzeigen. Danach ist es auch ohne Internetverbindung verfügbar.",
+      "button": "Anmelden"
+    },
+    "noTicket": {
+      "title": "Kein Ticket vorhanden",
+      "text": "Für Ihr Konto ist derzeit kein Deutschlandticket hinterlegt. Sobald eines bereitsteht, erscheint es hier automatisch."
+    },
+    "contact": "Fragen zu Ihrem Ticket: {{contact}}",
+    "help": "Hilfe zum Deutschlandticket"
   }
 }

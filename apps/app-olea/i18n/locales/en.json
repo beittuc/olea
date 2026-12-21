@@ -387,5 +387,42 @@
   },
   "warning": {
     "noConnection": "No internet connection"
+  },
+  "publictransportticket": {
+    "title": "Deutschlandticket",
+    "ticketName": "Deutschlandticket",
+    "holder": "Holder",
+    "validFrom": "Valid from",
+    "validTo": "Valid until",
+    "status": {
+      "valid": "Valid",
+      "notYetValid": "Not yet valid",
+      "expired": "Expired"
+    },
+    "daysLeft": "{{count}} day left",
+    "daysLeft_plural": "{{count}} days left",
+    "startsInDays": "starts in {{count}} day",
+    "startsInDays_plural": "starts in {{count}} days",
+    "expiredSinceDays": "expired {{count}} day ago",
+    "expiredSinceDays_plural": "expired {{count}} days ago",
+    "live": "LIVE",
+    "photoIdHint": "Only valid with an official photo ID",
+    "pullToRefresh": "Pull down to refresh",
+    "offline": {
+      "title": "Offline",
+      "text": "Ticket loaded from storage, still valid.",
+      "textNotValid": "Ticket loaded from storage."
+    },
+    "login": {
+      "title": "Your Deutschlandticket",
+      "text": "Sign in with your university account to show your ticket. Afterwards it is also available without an internet connection.",
+      "button": "Sign in"
+    },
+    "noTicket": {
+      "title": "No ticket available",
+      "text": "There is currently no Deutschlandticket for your account. As soon as one is available, it will appear here automatically."
+    },
+    "contact": "Questions about your ticket: {{contact}}",
+    "help": "Help with the Deutschlandticket"
   }
 }

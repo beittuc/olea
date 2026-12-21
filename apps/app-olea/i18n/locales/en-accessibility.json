@@ -54,6 +54,14 @@
       "titles": {
         "studyservice": "study service"
       }
+    },
+    "publictransportticket": {
+      "barcode": "Ticket barcode",
+      "progressElapsed": "{{percent}} percent of the validity period has passed",
+      "progressNotStarted": "Validity starts in {{count}} day",
+      "progressNotStarted_plural": "Validity starts in {{count}} days",
+      "progressExpired": "Validity period has fully passed",
+      "liveTime": "Current time {{time}}, {{date}}"
     }
   }
 }

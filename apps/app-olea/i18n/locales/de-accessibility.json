@@ -55,6 +55,14 @@
         "library": "Bibliothek",
         "studyservice": "Studienportal"
       }
+    },
+    "publictransportticket": {
+      "barcode": "Ticket-Barcode",
+      "progressElapsed": "{{percent}} Prozent der Gültigkeit verstrichen",
+      "progressNotStarted": "Gültigkeit beginnt in {{count}} Tag",
+      "progressNotStarted_plural": "Gültigkeit beginnt in {{count}} Tagen",
+      "progressExpired": "Gültigkeit vollständig verstrichen",
+      "liveTime": "Aktuelle Uhrzeit {{time}}, {{date}}"
     }
   }
 }
