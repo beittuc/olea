@@ -38,8 +38,10 @@ import MenuSvg from '../../assets/icons/menu.svg'
 import NestEcoLeafSvg from '../../assets/icons/nest-eco-leaf.svg'
 import NewspaperSvg from '../../assets/icons/newspaper.svg'
 import NotificationsSvg from '../../assets/icons/notifications.svg'
+import OfflineSvg from '../../assets/icons/offline.svg'
 import OpalSvg from '../../assets/icons/opal.svg'
 import OpenInNewSvg from '../../assets/icons/open-in-new.svg'
+import PhotoIdSvg from '../../assets/icons/photo-id.svg'
 import PigSvg from '../../assets/icons/pig.svg'
 import PublicSvg from '../../assets/icons/public.svg'
 import RefreshSvg from '../../assets/icons/refresh.svg'
@@ -50,6 +52,8 @@ import SettingsSvg from '../../assets/icons/settings.svg'
 import ShareSvg from '../../assets/icons/share.svg'
 import SheepSvg from '../../assets/icons/sheep.svg'
 import ShieldLockSvg from '../../assets/icons/shield-lock.svg'
+import TicketSvg from '../../assets/icons/ticket.svg'
+import TicketOffSvg from '../../assets/icons/ticket-off.svg'
 import WifiSvg from '../../assets/icons/wifi.svg'
 import WineBarSvg from '../../assets/icons/wine-bar.svg'
 
@@ -100,6 +104,12 @@ const iconsSVG = {
   'mensa-vegetarian': CheeseSvg,
   'mensa-venison': DeerSvg,
   opal: OpalSvg,
+
+  // Deutschlandticket (PublicTransportTicket view)
+  offline: OfflineSvg,
+  'photo-id': PhotoIdSvg,
+  ticket: TicketSvg,
+  'ticket-off': TicketOffSvg,
 
   // Existing OLEA settings use these keys for the OLEA project links.
   rocket: HubSvg,
