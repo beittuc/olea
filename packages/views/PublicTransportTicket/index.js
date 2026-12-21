@@ -297,14 +297,33 @@ export default function PublicTransportTicketView() {
         [theme]
     );
 
+    const [isFetchingTicket, setIsFetchingTicket] = useState(false);
+
+    /**
+     * Lädt das Ticket neu. Fehler (z. B. ohne Internetverbindung) werden nur geloggt,
+     * weil dann das gespeicherte Ticket weiter angezeigt wird.
+     */
+    const fetchTicket = useCallback(
+        () => {
+            if (!refreshTicket) {
+                return Promise.resolve();
+            }
+
+            setIsFetchingTicket(true);
+            return refreshTicket()
+                .catch(error => console.debug(componentName, ':', 'can`t refresh ticket', ':', error))
+                .finally(() => setIsFetchingTicket(false));
+        },
+        [refreshTicket, componentName]
+    );
+
     useFocusEffect(
         useCallback(
             () => {
                 console.log(componentName, ':', 'useFocusEffect', ':', 'update ticket');
-                refreshTicket?.()
-                    ?.catch(error => console.debug(componentName, ':', 'can`t refresh ticket', ':', error));
+                fetchTicket();
             },
-            [refreshTicket]
+            [fetchTicket, componentName]
         )
     );
 
@@ -314,8 +333,7 @@ export default function PublicTransportTicketView() {
                 'focus',
                 () => {
                     console.log(componentName, ':', 'focus', ':', 'update ticket');
-                    refreshTicket?.()
-                        ?.catch(error => console.debug(componentName, ':', 'can`t refresh ticket', ':', error));
+                    fetchTicket();
                 }
             );
 
@@ -323,19 +341,16 @@ export default function PublicTransportTicketView() {
                 focusSubscription.remove();
             };
         },
-        []
+        [fetchTicket, componentName]
     );
 
     const onRefreshTicketScrollView = useCallback(
         () => {
-            if (refreshTicket) {
-                setRefreshingTicketScrollView(true);
-                refreshTicket()
-                    .catch(error => console.debug(componentName, ':', 'can`t refresh ticket', ':', error))
-                    .finally(() => setRefreshingTicketScrollView(false));
-            }
+            setRefreshingTicketScrollView(true);
+            fetchTicket()
+                .finally(() => setRefreshingTicketScrollView(false));
         },
-        [setRefreshingTicketScrollView, refreshTicket]
+        [setRefreshingTicketScrollView, fetchTicket]
     );
 
     return (
