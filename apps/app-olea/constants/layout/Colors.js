@@ -68,6 +68,21 @@ export const priceTableColorsHighContrast = {
   opacity: 0.65
 }
 
+/**
+ * Farben für Fortschrittsbalken (z. B. Gültigkeit des Deutschlandtickets).
+ * Allgemein gehalten, damit sie von allen Modulen genutzt werden können.
+ *  - fill: Farbe des bereits erreichten Fortschritts
+ *  - track: Farbe der Spur (verbleibender Bereich)
+ */
+export const progressBarColors = {
+  fill: colors.accent,
+  track: '#e6e6e6'
+}
+export const progressBarColorsHighContrast = {
+  ...progressBarColors,
+  track: colors.grayLight1
+}
+
 export const messageColors = {
   errorBackground: colors.red,
   errorText: colors.white,
@@ -128,6 +143,7 @@ export const themeColors = {
   mensaSliderBackground: colors.grayLight4,
   mensaSliderTextColor: colors.black,
   priceTable: priceTableColors,
+  progressBar: progressBarColors,
   highlightBackground: colors.primary,
   highlightTextColor: colors.black,
   checkboxChecked: colors.black,
@@ -164,6 +180,7 @@ export const themeColorsHighContrast = {
   subtitle: colors.accent,
   iconSubtitle: colors.grayDark1,
   priceTable: priceTableColorsHighContrast,
+  progressBar: progressBarColorsHighContrast,
   textLighter: colors.accent,
   overlayColor: addAlpha(colors.primary, 0.65),
   appbarText: colors.white,
@@ -223,6 +240,11 @@ export const themeColorsDark = {
   mensaSliderBackground: '#252525',
   mensaSliderTextColor: '#F5F5F5',
 
+  progressBar: {
+    fill: colors.primary,
+    track: '#383838'
+  },
+
   tertiary: '#FF8A85',
   tertiaryText: '#3B1110',
   error: '#FF8A85',
@@ -264,6 +286,11 @@ export const themeColorsDarkHighContrast = {
   icon: colors.white,
   checkboxChecked: '#A8F5EB',
   checkboxUnchecked: colors.white,
+
+  progressBar: {
+    fill: '#A8F5EB',
+    track: '#606060'
+  },
 
   tabs: {
     ...themeColorsDark.tabs,
