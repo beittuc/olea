@@ -23,6 +23,7 @@ import { useLanguage, useStagingServer } from '../../libraries/core';
 import { useAccessToken } from '../context-user';
 
 import CollektorVersion2ApiProvider from './CollektorVersion2ApiProvider';
+import { TicketNotFoundError } from './ProviderErrors';
 
 /**
  * @typedef Ticket
@@ -38,7 +39,8 @@ import CollektorVersion2ApiProvider from './CollektorVersion2ApiProvider';
  * @property {string|null} ticketOwner Name der Inhaberin bzw. des Inhabers
  * @property {DateTime|null} ticketValidFrom Beginn der Gültigkeit
  * @property {DateTime|null} ticketValidTo Ende der Gültigkeit
- * @property {(() => Promise<void>)|undefined} refreshTicket Lädt das Ticket neu; undefined, solange kein Access-Token vorliegt
+ * @property {(() => Promise<void>)|undefined} refreshTicket Lädt das Ticket neu; undefined, solange kein Access-Token vorliegt.
+ *   Hat der Nutzer kein Ticket, wird das gespeicherte Ticket entfernt. Fehler werden an den Aufrufer weitergereicht.
  */
 
 const ticketBarcodeStoreKey = 'publictransportticket.ticketBarcode';
@@ -121,6 +123,21 @@ function PublicTransportTicketContextProvider({ children }) {
                         console.debug(componentName, ':', 'Get ticket barcode', ':', ticket.barcode);
                     }
                 )
+                .catch(
+                    error => {
+                        // Hat der Nutzer kein Ticket (mehr), wird das gespeicherte Ticket entfernt.
+                        // Bei anderen Fehlern (z. B. offline) bleibt das gespeicherte Ticket erhalten.
+                        if (error instanceof TicketNotFoundError) {
+                            setTicketBarcode(null);
+                            setTicketOwner(null);
+                            setTicketValidFrom(null);
+                            setTicketValidTo(null);
+                            console.debug(componentName, ':', 'User has no ticket, clear stored ticket');
+                        }
+
+                        throw error;
+                    }
+                )
             : undefined
         ,
         [apiProvider, accessToken, componentName]
@@ -128,7 +145,8 @@ function PublicTransportTicketContextProvider({ children }) {
 
     useEffect(
         () => {
-            refreshTicket?.();
+            refreshTicket?.()
+                ?.catch(error => console.debug(componentName, ':', 'can`t refresh ticket', ':', error));
         },
         [refreshTicket]
     );
