@@ -77,6 +77,25 @@ export default function (theme) {
             padding: paddings.default,
             gap: paddings.small,
         },
+        offlineBanner: {
+            flexDirection: 'row',
+            alignItems: 'flex-start',
+            gap: paddings.small,
+            paddingHorizontal: paddings.default,
+            paddingVertical: paddings.small,
+            backgroundColor: colors.messages?.warningBackground,
+        },
+        offlineBannerText: {
+            ...fonts.regular,
+            flexShrink: 1,
+            fontSize: fontSizes.m,
+            lineHeight: lineHeights.m,
+            color: colors.messages?.warningText,
+        },
+        offlineBannerTitle: {
+            ...fonts.medium,
+            color: colors.messages?.warningText,
+        },
         titleRow: {
             flexDirection: 'row',
             alignItems: 'flex-start',

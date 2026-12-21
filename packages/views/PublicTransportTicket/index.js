@@ -32,6 +32,7 @@ import {
 
 import { useTheme, Text, Button, Chip, Card, ProgressBar, Surface } from 'react-native-paper';
 import { useFocusEffect } from '@react-navigation/native';
+import { useNetInfo } from '@react-native-community/netinfo';
 import { useTranslation } from 'react-i18next';
 
 import { DateTime } from 'luxon';
@@ -191,6 +192,41 @@ function LiveBand({ styles }) {
 }
 
 /**
+ * Hinweis unter der App-Bar, dass keine Internetverbindung besteht und das Ticket aus dem Speicher angezeigt wird.
+ *
+ * @param {object} props
+ * @param {boolean} props.ticketValid Ist das Ticket aktuell gültig? Dann wird zusätzlich darauf hingewiesen,
+ *   dass das gespeicherte Ticket weiterhin gültig ist.
+ * @param {object} props.styles Styles der Ansicht
+ * @returns {JSX.Element}
+ */
+function OfflineBanner({ ticketValid, styles }) {
+    const { colors } = useTheme();
+    const { t } = useTranslation();
+
+    return (
+        <Surface
+            style={styles.offlineBanner}
+            accessibilityRole='alert'
+            accessibilityLiveRegion='polite'
+        >
+            <IconsOpenasist icon='offline' size={22} color={colors.messages?.warningText} />
+            <Text style={styles.offlineBannerText}>
+                <Text style={styles.offlineBannerTitle}>
+                    {t('publictransportticket:offline.title')}
+                </Text>
+                {' – '}
+                {
+                    ticketValid
+                        ? t('publictransportticket:offline.text')
+                        : t('publictransportticket:offline.textNotValid')
+                }
+            </Text>
+        </Surface>
+    );
+}
+
+/**
  * Hinweis, dass die Ansicht durch Herunterziehen aktualisiert werden kann.
  *
  * @param {object} props
@@ -216,10 +252,11 @@ function PullToRefreshHint({ styles }) {
  *
  * Zeigt Barcode, Live-Leiste, Inhaber:in und Gültigkeit des Tickets mit Status-Chip („Gültig“, „Noch nicht gültig“,
  * „Abgelaufen“) und Fortschrittsbalken an. Das Ticket wird beim Fokussieren der Ansicht, beim Zurückkehren
- * in die App und per Pull-to-Refresh neu geladen.
+ * in die App und per Pull-to-Refresh neu geladen. Ohne Internetverbindung wird das gespeicherte Ticket mit einem
+ * Offline-Hinweis angezeigt.
  *
  * Genutzte Icon-Slugs (über `IconsOpenasist`, können von jeder App in `theme.icons` überschrieben werden):
- * `check`, `time`, `close`, `down`, `photo-id`.
+ * `check`, `time`, `close`, `down`, `photo-id`, `offline`.
  *
  * Die Ansicht erhält keine Props; alle Daten kommen aus dem User- und dem Ticket-Kontext.
  *
@@ -237,6 +274,9 @@ export default function PublicTransportTicketView() {
     const [user, login] = useUser();
     const [ticketBarcode, ticketOwner, ticketValidFrom, ticketValidTo, refreshTicket] = usePublicTransportTicket();
     const validity = useTicketValidity(ticketValidFrom, ticketValidTo);
+    // isConnected ist null, solange der Verbindungsstatus noch unbekannt ist. Dann wird kein Offline-Hinweis gezeigt.
+    const { isConnected } = useNetInfo();
+    const isOffline = isConnected === false;
     // Gültikeitsangaben in Strings umwandeln.
     // Es wird immer in deutsche Datumangaben umgewandelt, weil das Deutschlandticket nur in Deutschland gültig ist.
     const formattedTicketValidFrom = ticketValidFrom?.isValid
@@ -303,6 +343,12 @@ export default function PublicTransportTicketView() {
         <SafeAreaView style={themeStyles.appSafeAreaContainer}>
             {/* AppbarComponent is a custom component for the app's header bar. */}
             <AppbarComponent title={t('publictransportticket:title')} />
+
+            {
+                user && ticketBarcode && isOffline
+                    ? <OfflineBanner ticketValid={validity.status === TicketStatus.valid} styles={styles} />
+                    : null
+            }
 
             {/* This View contains the main content of the screen. */}
             <View accessible={false} style={themeStyles.container}>
@@ -384,7 +430,12 @@ export default function PublicTransportTicketView() {
                                             </View>
                                         </View>
 
-                                        <PullToRefreshHint styles={styles} />
+                                        {
+                                            // Ohne Internetverbindung kann das Ticket nicht aktualisiert werden.
+                                            isOffline
+                                                ? null
+                                                : <PullToRefreshHint styles={styles} />
+                                        }
                                     </>
                                     : null
                             }
