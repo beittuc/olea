@@ -141,6 +141,17 @@ export default function (theme) {
             ...fonts.medium,
             fontSize: fontSizes.l,
         },
+        helpLinkLabel: {
+            ...fonts.medium,
+            fontSize: fontSizes.subtitle,
+        },
+        contactText: {
+            ...fonts.regular,
+            fontSize: fontSizes.itemText,
+            lineHeight: lineHeights.xs,
+            textAlign: 'center',
+            color: colors.textLighter,
+        },
         titleRow: {
             flexDirection: 'row',
             alignItems: 'flex-start',

@@ -27,6 +27,7 @@ import {
     Alert,
     RefreshControl,
     Image,
+    Linking,
     useWindowDimensions,
 } from 'react-native';
 
@@ -261,6 +262,35 @@ function EmptyState({ icon, title, text, children, styles }) {
 }
 
 /**
+ * Link zur Hilfeseite des Deutschlandtickets. Wird nur angezeigt, wenn eine URL gesetzt ist.
+ *
+ * @param {object} props
+ * @param {string} [props.helpUrl] URL der Hilfeseite aus `appSettings.modules.publicTransportTicket.helpUrl`
+ * @param {object} props.styles Styles der Ansicht
+ * @returns {JSX.Element|null}
+ */
+function HelpLink({ helpUrl, styles }) {
+    const { colors } = useTheme();
+    const { t } = useTranslation();
+
+    if (!helpUrl) {
+        return null;
+    }
+
+    return (
+        <Button
+            mode='text'
+            textColor={colors.textAccent}
+            labelStyle={styles.helpLinkLabel}
+            accessibilityRole='link'
+            onPress={() => Linking.openURL(helpUrl)}
+        >
+            {t('publictransportticket:help')}
+        </Button>
+    );
+}
+
+/**
  * Hinweis, dass die Ansicht durch Herunterziehen aktualisiert werden kann.
  *
  * @param {object} props
@@ -292,6 +322,11 @@ function PullToRefreshHint({ styles }) {
  * Genutzte Icon-Slugs (über `IconsOpenasist`, können von jeder App in `theme.icons` überschrieben werden):
  * `check`, `time`, `close`, `down`, `photo-id`, `offline`, `ticket`, `ticket-off`.
  *
+ * Optionale Einstellungen in `theme.appSettings.modules.publicTransportTicket`:
+ *  - `helpUrl` {string}: URL einer Hilfeseite zum Deutschlandticket. Ohne Wert wird kein Hilfe-Link angezeigt.
+ *  - `contact` {string}: Ansprechstelle bei Fragen zum Ticket (z. B. E-Mail-Adresse), wird angezeigt, wenn kein
+ *    Ticket vorhanden ist. Ohne Wert wird kein Kontakt angezeigt.
+ *
  * Die Ansicht erhält keine Props; alle Daten kommen aus dem User- und dem Ticket-Kontext.
  *
  * @returns {JSX.Element}
@@ -304,6 +339,11 @@ export default function PublicTransportTicketView() {
     const { themeStyles, colors, paddings } = theme;
     // Get translation function from translation hook
     const { t } = useTranslation();
+
+    // Optionale Einstellungen des Moduls: Hilfe-Link und Ansprechstelle bei Fragen zum Ticket.
+    const publicTransportTicketSettings = theme?.appSettings?.modules?.publicTransportTicket;
+    const helpUrl = publicTransportTicketSettings?.helpUrl;
+    const contact = publicTransportTicketSettings?.contact;
 
     const [user, login] = useUser();
     const [ticketBarcode, ticketOwner, ticketValidFrom, ticketValidTo, refreshTicket] = usePublicTransportTicket();
@@ -544,6 +584,14 @@ export default function PublicTransportTicketView() {
                                             text={t('publictransportticket:noTicket.text')}
                                             styles={styles}
                                         >
+                                            <HelpLink helpUrl={helpUrl} styles={styles} />
+                                            {
+                                                contact
+                                                    ? <Text style={styles.contactText}>
+                                                        {t('publictransportticket:contact', { contact })}
+                                                    </Text>
+                                                    : null
+                                            }
                                             {
                                                 isOffline
                                                     ? null
@@ -569,6 +617,7 @@ export default function PublicTransportTicketView() {
                                 >
                                     {t('publictransportticket:login.button')}
                                 </Button>
+                                <HelpLink helpUrl={helpUrl} styles={styles} />
                             </EmptyState>
                         </View>
                 }
