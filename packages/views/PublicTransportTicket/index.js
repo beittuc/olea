@@ -401,6 +401,10 @@ export default function PublicTransportTicketView() {
         )
     );
 
+    // Ticket neu laden, wenn die App wieder in den Vordergrund kommt.
+    // Ab React Native 0.89 gibt es dafür den Hook useAppState, durch den dieser Effekt nach dem Upgrade
+    // (aktuell ^0.88.0) ersetzt werden kann:
+    // https://reactnative.dev/blog/2026/12/09/react-native-0.89#the-useappstate-hook
     useEffect(
         () => {
             const focusSubscription = AppState.addEventListener(
