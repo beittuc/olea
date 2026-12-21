@@ -428,5 +428,33 @@
     },
     "contact": "Fragen zu Ihrem Ticket: {{contact}}",
     "help": "Hilfe zum Deutschlandticket"
+  },
+  "user": {
+    "notLoggedIn": "Sie sind nicht angemeldet.",
+    "logginButton": "Anmelden",
+    "loginFailed": "Anmeldung fehlgeschlagen",
+    "tryLoginAgain": "Bitte versuchen Sie es erneut.",
+    "connectionError": "Keine Verbindung",
+    "connectionErrorTryLoginAgain": "Der Anmeldedienst ist gerade nicht erreichbar. Bitte prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.",
+    "error": {
+      "access_denied": "Die Anmeldung wurde abgelehnt.",
+      "invalid_request": "Die Anmeldeanfrage war ungültig.",
+      "unauthorized_client": "Diese App ist für die Anmeldung nicht freigeschaltet.",
+      "server_error": "Beim Anmeldedienst ist ein Fehler aufgetreten.",
+      "temporarily_unavailable": "Der Anmeldedienst ist vorübergehend nicht verfügbar.",
+      "login_required": "Bitte melden Sie sich erneut an.",
+      "interaction_required": "Für die Anmeldung ist eine weitere Eingabe erforderlich.",
+      "consent_required": "Für die Anmeldung ist Ihre Zustimmung erforderlich."
+    },
+    "settingsTitle": "Benutzerkonto",
+    "username": "Benutzername",
+    "email": "E-Mail",
+    "memberTypes": "Mitgliedschaft",
+    "organizationalUnits": "Organisationseinheiten",
+    "refreshTokenExpiresAt": "Anmeldung gültig bis",
+    "logout": "Abmelden",
+    "logoutConfirmation": "Möchten Sie sich wirklich abmelden?",
+    "logoutOkButton": "Abmelden",
+    "logoutNoButton": "Abbrechen"
   }
 }

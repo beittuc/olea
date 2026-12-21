@@ -424,5 +424,33 @@
     },
     "contact": "Questions about your ticket: {{contact}}",
     "help": "Help with the Deutschlandticket"
+  },
+  "user": {
+    "notLoggedIn": "You are not signed in.",
+    "logginButton": "Sign in",
+    "loginFailed": "Sign-in failed",
+    "tryLoginAgain": "Please try again.",
+    "connectionError": "No connection",
+    "connectionErrorTryLoginAgain": "The sign-in service is currently unavailable. Please check your internet connection and try again.",
+    "error": {
+      "access_denied": "Sign-in was denied.",
+      "invalid_request": "The sign-in request was invalid.",
+      "unauthorized_client": "This app is not authorized to sign in.",
+      "server_error": "The sign-in service encountered an error.",
+      "temporarily_unavailable": "The sign-in service is temporarily unavailable.",
+      "login_required": "Please sign in again.",
+      "interaction_required": "Additional input is required to sign in.",
+      "consent_required": "Your consent is required to sign in."
+    },
+    "settingsTitle": "User account",
+    "username": "Username",
+    "email": "Email",
+    "memberTypes": "Membership",
+    "organizationalUnits": "Organizational units",
+    "refreshTokenExpiresAt": "Sign-in valid until",
+    "logout": "Sign out",
+    "logoutConfirmation": "Do you really want to sign out?",
+    "logoutOkButton": "Sign out",
+    "logoutNoButton": "Cancel"
   }
 }
