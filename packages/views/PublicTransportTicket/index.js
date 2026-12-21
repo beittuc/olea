@@ -76,6 +76,7 @@ export default function PublicTransportTicketView() {
             () => {
                 console.log(componentName, ':', 'useFocusEffect', ':', 'update ticket');
                 refreshTicket?.()
+                    ?.catch(error => console.debug(componentName, ':', 'can`t refresh ticket', ':', error));
             },
             [refreshTicket]
         )
@@ -87,7 +88,8 @@ export default function PublicTransportTicketView() {
                 'focus',
                 () => {
                     console.log(componentName, ':', 'focus', ':', 'update ticket');
-                    refreshTicket?.();
+                    refreshTicket?.()
+                        ?.catch(error => console.debug(componentName, ':', 'can`t refresh ticket', ':', error));
                 }
             );
 
@@ -103,6 +105,7 @@ export default function PublicTransportTicketView() {
             if (refreshTicket) {
                 setRefreshingTicketScrollView(true);
                 refreshTicket()
+                    .catch(error => console.debug(componentName, ':', 'can`t refresh ticket', ':', error))
                     .finally(() => setRefreshingTicketScrollView(false));
             }
         },
