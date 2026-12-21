@@ -96,6 +96,51 @@ export default function (theme) {
             ...fonts.medium,
             color: colors.messages?.warningText,
         },
+        centeredContainer: {
+            flex: 1,
+            justifyContent: 'center',
+            padding: paddings.default,
+        },
+        scrollViewContentCentered: {
+            flexGrow: 1,
+            justifyContent: 'center',
+        },
+        loadingContainer: {
+            flexGrow: 1,
+            alignItems: 'center',
+            justifyContent: 'center',
+        },
+        emptyState: {
+            alignItems: 'center',
+            gap: paddings.small,
+            paddingHorizontal: paddings.small,
+        },
+        emptyStateIcon: {
+            backgroundColor: colors.messages?.iconDefaultBackground,
+        },
+        emptyStateTitle: {
+            ...fonts.medium,
+            marginTop: paddings.small,
+            fontSize: fontSizes.xxl,
+            lineHeight: lineHeights.xxl,
+            textAlign: 'center',
+            color: colors.textAccent,
+        },
+        emptyStateText: {
+            ...fonts.regular,
+            fontSize: fontSizes.l,
+            lineHeight: lineHeights.l,
+            textAlign: 'center',
+            color: colors.text,
+        },
+        loginButton: {
+            alignSelf: 'stretch',
+            marginTop: paddings.small,
+        },
+        loginButtonLabel: {
+            ...fonts.medium,
+            fontSize: fontSizes.l,
+        },
         titleRow: {
             flexDirection: 'row',
             alignItems: 'flex-start',

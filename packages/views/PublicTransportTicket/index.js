@@ -30,7 +30,7 @@ import {
     useWindowDimensions,
 } from 'react-native';
 
-import { useTheme, Text, Button, Chip, Card, ProgressBar, Surface } from 'react-native-paper';
+import { useTheme, Text, Button, Chip, Card, ProgressBar, Surface, Avatar, ActivityIndicator } from 'react-native-paper';
 import { useFocusEffect } from '@react-navigation/native';
 import { useNetInfo } from '@react-native-community/netinfo';
 import { useTranslation } from 'react-i18next';
@@ -227,6 +227,40 @@ function OfflineBanner({ ticketValid, styles }) {
 }
 
 /**
+ * Zentrierter Leerzustand mit Icon im Kreis, Titel, Text und optionalem weiteren Inhalt (z. B. Buttons).
+ * Wird angezeigt, wenn der Nutzer nicht angemeldet ist oder kein Ticket vorhanden ist.
+ *
+ * @param {object} props
+ * @param {string} props.icon Icon-Slug für `IconsOpenasist`
+ * @param {string} props.title Überschrift
+ * @param {string} props.text Erklärender Text
+ * @param {React.ReactNode} [props.children] Weiterer Inhalt unter dem Text, z. B. Buttons oder Links
+ * @param {object} props.styles Styles der Ansicht
+ * @returns {JSX.Element}
+ */
+function EmptyState({ icon, title, text, children, styles }) {
+    const { colors } = useTheme();
+
+    return (
+        <View style={styles.emptyState}>
+            <Avatar.Icon
+                size={112}
+                icon={({ size }) => <IconsOpenasist icon={icon} size={size} color={colors.messages?.iconDefault} />}
+                color={colors.messages?.iconDefault}
+                style={styles.emptyStateIcon}
+            />
+            <Text style={styles.emptyStateTitle} accessibilityRole='header'>
+                {title}
+            </Text>
+            <Text style={styles.emptyStateText}>
+                {text}
+            </Text>
+            {children}
+        </View>
+    );
+}
+
+/**
  * Hinweis, dass die Ansicht durch Herunterziehen aktualisiert werden kann.
  *
  * @param {object} props
@@ -253,10 +287,10 @@ function PullToRefreshHint({ styles }) {
  * Zeigt Barcode, Live-Leiste, Inhaber:in und Gültigkeit des Tickets mit Status-Chip („Gültig“, „Noch nicht gültig“,
  * „Abgelaufen“) und Fortschrittsbalken an. Das Ticket wird beim Fokussieren der Ansicht, beim Zurückkehren
  * in die App und per Pull-to-Refresh neu geladen. Ohne Internetverbindung wird das gespeicherte Ticket mit einem
- * Offline-Hinweis angezeigt.
+ * Offline-Hinweis angezeigt. Ist der Nutzer nicht angemeldet oder hat er kein Ticket, wird ein Leerzustand angezeigt.
  *
  * Genutzte Icon-Slugs (über `IconsOpenasist`, können von jeder App in `theme.icons` überschrieben werden):
- * `check`, `time`, `close`, `down`, `photo-id`, `offline`.
+ * `check`, `time`, `close`, `down`, `photo-id`, `offline`, `ticket`, `ticket-off`.
  *
  * Die Ansicht erhält keine Props; alle Daten kommen aus dem User- und dem Ticket-Kontext.
  *
@@ -353,6 +387,54 @@ export default function PublicTransportTicketView() {
         [setRefreshingTicketScrollView, fetchTicket]
     );
 
+    const onLogin = useCallback(
+        () =>
+            login
+                ? login()
+                    .catch(
+                        reason => {
+                            console.debug(componentName, ':', 'login failed', ':', reason, '(', JSON.stringify({ type: reason.type, error: reason.error }, ')'))
+
+                            let loginFailedInfoMessage = t('user:tryLoginAgain');
+                            switch (reason.type) {
+                                case 'dismiss': {
+                                    loginFailedInfoMessage = [
+                                        t('user:tryLoginAgain'),
+                                    ].join('\n');
+                                    break;
+                                }
+                                case 'error': {
+                                    const error_code = reason.error.code
+
+                                    loginFailedInfoMessage = [
+                                        t('user:tryLoginAgain'),
+                                        t(`user:error:${error_code}`),
+                                        JSON.stringify({ error: reason.error }),
+                                    ].join('\n');
+                                    break;
+                                }
+                                default: {
+                                    loginFailedInfoMessage = [
+                                        t('user:tryLoginAgain'),
+                                        `Errortype: ${reason.type}`,
+                                        JSON.stringify(reason.error),
+                                    ].join('\n');
+                                }
+                            }
+
+                            Alert.alert(
+                                t('user:loginFailed'),
+                                loginFailedInfoMessage,
+                            );
+                        }
+                    )
+                : Alert.alert(
+                    t('user:connectionError'),
+                    t('user:connectionErrorTryLoginAgain'),
+                ),
+        [login, t, componentName]
+    );
+
     return (
         // SafeAreaView is used to render content within the safe area boundaries of a device.
         <SafeAreaView style={themeStyles.appSafeAreaContainer}>
@@ -371,7 +453,7 @@ export default function PublicTransportTicketView() {
                     user
                         ? <ScrollView
                             style={styles.scrollView}
-                            contentContainerStyle={styles.scrollViewContent}
+                            contentContainerStyle={[styles.scrollViewContent, ticketBarcode ? null : styles.scrollViewContentCentered]}
                             refreshControl={
                                 <RefreshControl
                                     refreshing={refreshingTicketScrollView}
@@ -452,64 +534,43 @@ export default function PublicTransportTicketView() {
                                                 : <PullToRefreshHint styles={styles} />
                                         }
                                     </>
-                                    : null
+                                    : isFetchingTicket
+                                        ? <View style={styles.loadingContainer}>
+                                            <ActivityIndicator color={colors.loadingIndicator} />
+                                        </View>
+                                        : <EmptyState
+                                            icon='ticket-off'
+                                            title={t('publictransportticket:noTicket.title')}
+                                            text={t('publictransportticket:noTicket.text')}
+                                            styles={styles}
+                                        >
+                                            {
+                                                isOffline
+                                                    ? null
+                                                    : <PullToRefreshHint styles={styles} />
+                                            }
+                                        </EmptyState>
                             }
                         </ScrollView>
-                        : <>
-                            <Text>
-                                {t('user:notLoggedIn')}
-                            </Text>
-                            <Button
-                                onPress={
-                                    () =>
-                                        login
-                                            ? login()
-                                                .catch(
-                                                    reason => {
-                                                        console.debug(componentName, ':', 'login failed', ':', reason, '(', JSON.stringify({ type: reason.type, error: reason.error }, ')'))
-
-                                                        let loginFailedInfoMessage = t('user:tryLoginAgain');
-                                                        switch (reason.type) {
-                                                            case 'dismiss': {
-                                                                loginFailedInfoMessage = [
-                                                                    t('user:tryLoginAgain'),
-                                                                ].join('\n');
-                                                                break;
-                                                            }
-                                                            case 'error': {
-                                                                const error_code = reason.error.code
-
-                                                                loginFailedInfoMessage = [
-                                                                    t('user:tryLoginAgain'),
-                                                                    t(`user:error:${error_code}`),
-                                                                    JSON.stringify({ error: reason.error }),
-                                                                ].join('\n');
-                                                                break;
-                                                            }
-                                                            default: {
-                                                                loginFailedInfoMessage = [
-                                                                    t('user:tryLoginAgain'),
-                                                                    `Errortype: ${reason.type}`,
-                                                                    JSON.stringify(reason.error),
-                                                                ].join('\n');
-                                                            }
-                                                        }
-
-                                                        Alert.alert(
-                                                            t('user:loginFailed'),
-                                                            loginFailedInfoMessage,
-                                                        );
-                                                    }
-                                                )
-                                            : Alert.alert(
-                                                t('user:connectionError'),
-                                                t('user:connectionErrorTryLoginAgain'),
-                                            )
-                                }
+                        : <View style={styles.centeredContainer}>
+                            <EmptyState
+                                icon='ticket'
+                                title={t('publictransportticket:login.title')}
+                                text={t('publictransportticket:login.text')}
+                                styles={styles}
                             >
-                                {t('user:logginButton')}
-                            </Button>
-                        </>
+                                <Button
+                                    mode='contained'
+                                    buttonColor={colors.buttonBackground}
+                                    textColor={colors.buttonText}
+                                    style={styles.loginButton}
+                                    labelStyle={styles.loginButtonLabel}
+                                    onPress={onLogin}
+                                >
+                                    {t('publictransportticket:login.button')}
+                                </Button>
+                            </EmptyState>
+                        </View>
                 }
             </View>
         </SafeAreaView>
