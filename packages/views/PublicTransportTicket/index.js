@@ -30,38 +30,175 @@ import {
     useWindowDimensions,
 } from 'react-native';
 
-import { useTheme, Text, Button } from 'react-native-paper';
+import { useTheme, Text, Button, Chip, Card, ProgressBar } from 'react-native-paper';
 import { useFocusEffect } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 
 import AppbarComponent from '../../components/AppBar';
+import IconsOpenasist from '../../libraries/icons-openasist';
 import { useUser } from '../../context/context-user';
 import { usePublicTransportTicket } from '../../context/context-public-transport-ticket';
 
-import componentStyles from './styles';
+import useTicketValidity, { TicketStatus } from './useTicketValidity';
+import componentStyles, { getStatusBadgeColors, getProgressBarColors } from './styles';
 
 /**
- * View zum Anzeigen eines OPNV-Tickets.
+ * Datumsformat für Beginn und Ende der Gültigkeit, z. B. „01.10.2026, 00:00“.
+ */
+const validityDateFormat = 'dd.MM.yyyy, HH:mm';
+
+/**
+ * Zuordnung der Gültigkeitszustände zu Status-Badge-Stufe, Icon-Slug und Übersetzungs-Key.
+ */
+const statusPresentation = {
+    [TicketStatus.valid]: { badge: 'success', icon: 'check', label: 'publictransportticket:status.valid' },
+    [TicketStatus.notYetValid]: { badge: 'info', icon: 'time', label: 'publictransportticket:status.notYetValid' },
+    [TicketStatus.expired]: { badge: 'error', icon: 'close', label: 'publictransportticket:status.expired' },
+};
+
+/**
+ * Zeigt den Gültigkeitszustand des Tickets als nicht klickbaren Chip an.
+ *
+ * @param {object} props
+ * @param {TicketStatus} props.status Gültigkeitszustand des Tickets; bei `unknown` wird nichts angezeigt
+ * @param {object} props.styles Styles der Ansicht
+ * @returns {JSX.Element|null}
+ */
+function StatusPill({ status, styles }) {
+    const { colors } = useTheme();
+    const { t } = useTranslation();
+
+    const presentation = statusPresentation[status];
+    if (!presentation) {
+        return null;
+    }
+
+    const badgeColors = getStatusBadgeColors(colors)[presentation.badge];
+
+    return (
+        <Chip
+            icon={({ size }) => <IconsOpenasist icon={presentation.icon} size={size} color={badgeColors.text} />}
+            style={{ backgroundColor: badgeColors.background }}
+            textStyle={[styles.statusChipText, { color: badgeColors.text }]}
+        >
+            {t(presentation.label)}
+        </Chip>
+    );
+}
+
+/**
+ * Zeigt den Anteil der verstrichenen Gültigkeit als Fortschrittsbalken mit Text daneben an,
+ * z. B. „noch 119 Tage“ oder „seit 63 Tagen abgelaufen“.
+ *
+ * @param {object} props
+ * @param {import('./useTicketValidity').TicketValidity} props.validity Gültigkeit des Tickets
+ * @param {object} props.styles Styles der Ansicht
+ * @returns {JSX.Element|null}
+ */
+function ValidityProgress({ validity, styles }) {
+    const { colors } = useTheme();
+    const { t } = useTranslation();
+
+    const { status, progress, days } = validity;
+
+    let progressText;
+    let accessibilityLabel;
+    switch (status) {
+        case TicketStatus.valid:
+            progressText = t('publictransportticket:daysLeft', { count: days });
+            accessibilityLabel = t('accessibility:publictransportticket.progressElapsed', { percent: Math.round(progress * 100) });
+            break;
+        case TicketStatus.notYetValid:
+            progressText = t('publictransportticket:startsInDays', { count: days });
+            accessibilityLabel = t('accessibility:publictransportticket.progressNotStarted', { count: days });
+            break;
+        case TicketStatus.expired:
+            progressText = t('publictransportticket:expiredSinceDays', { count: days });
+            accessibilityLabel = t('accessibility:publictransportticket.progressExpired');
+            break;
+        default:
+            return null;
+    }
+
+    return (
+        <View style={styles.progressRow}>
+            <View
+                style={styles.progressBarContainer}
+                accessible={true}
+                accessibilityRole='progressbar'
+                accessibilityLabel={accessibilityLabel}
+            >
+                <ProgressBar
+                    progress={progress}
+                    color={getProgressBarColors(colors).fill}
+                    style={styles.progressBar}
+                />
+            </View>
+            <Text style={styles.progressText}>
+                {progressText}
+            </Text>
+        </View>
+    );
+}
+
+/**
+ * Hinweis, dass die Ansicht durch Herunterziehen aktualisiert werden kann.
+ *
+ * @param {object} props
+ * @param {object} props.styles Styles der Ansicht
+ * @returns {JSX.Element}
+ */
+function PullToRefreshHint({ styles }) {
+    const { colors } = useTheme();
+    const { t } = useTranslation();
+
+    return (
+        <View style={styles.pullToRefreshHint}>
+            <IconsOpenasist icon='down' size={16} color={colors.textLighter} />
+            <Text style={styles.pullToRefreshHintText}>
+                {t('publictransportticket:pullToRefresh')}
+            </Text>
+        </View>
+    );
+}
+
+/**
+ * Ansicht des Deutschlandtickets (ÖPNV-Ticket) des angemeldeten Nutzers.
+ *
+ * Zeigt Barcode, Inhaber:in und Gültigkeit des Tickets mit Status-Chip („Gültig“, „Noch nicht gültig“,
+ * „Abgelaufen“) und Fortschrittsbalken an. Das Ticket wird beim Fokussieren der Ansicht, beim Zurückkehren
+ * in die App und per Pull-to-Refresh neu geladen.
+ *
+ * Genutzte Icon-Slugs (über `IconsOpenasist`, können von jeder App in `theme.icons` überschrieben werden):
+ * `check`, `time`, `close`, `down`, `photo-id`.
+ *
+ * Die Ansicht erhält keine Props; alle Daten kommen aus dem User- und dem Ticket-Kontext.
+ *
+ * @returns {JSX.Element}
  */
 export default function PublicTransportTicketView() {
     const componentName = PublicTransportTicketView.name;
-    const { height: windowHeight } = useWindowDimensions();
+    const { width: windowWidth } = useWindowDimensions();
     // Get theme from theme context
     const theme = useTheme();
-    const { themeStyles } = theme;
+    const { themeStyles, colors, paddings } = theme;
     // Get translation function from translation hook
     const { t } = useTranslation();
 
     const [user, login] = useUser();
     const [ticketBarcode, ticketOwner, ticketValidFrom, ticketValidTo, refreshTicket] = usePublicTransportTicket();
-    // Gültikeitsangabem in lokaliesierte Strings umwandeln
-    // Es wird immer in deutsche Datumangaben umgewandelt, weil das Deutschlandticket nur in deutschland gültig ist.
-    const localizedTicketValidFrom = ticketValidFrom?.isValid
-        ? ticketValidFrom?.setLocale('de')?.toLocaleString()
+    const validity = useTicketValidity(ticketValidFrom, ticketValidTo);
+    // Gültikeitsangaben in Strings umwandeln.
+    // Es wird immer in deutsche Datumangaben umgewandelt, weil das Deutschlandticket nur in Deutschland gültig ist.
+    const formattedTicketValidFrom = ticketValidFrom?.isValid
+        ? ticketValidFrom.setLocale('de').toFormat(validityDateFormat)
         : null;
-    const localizedTicketValidTo = ticketValidTo?.isValid
-        ? ticketValidTo?.setLocale('de')?.toLocaleString()
+    const formattedTicketValidTo = ticketValidTo?.isValid
+        ? ticketValidTo.setLocale('de').toFormat(validityDateFormat)
         : null;
+
+    // Der Barcode ist quadratisch und füllt die Breite der Ansicht abzüglich des Innenabstands aus.
+    const barcodeSize = windowWidth - 2 * paddings.default;
 
     const [refreshingTicketScrollView, setRefreshingTicketScrollView] = useState(false);
 
@@ -114,7 +251,7 @@ export default function PublicTransportTicketView() {
 
     return (
         // SafeAreaView is used to render content within the safe area boundaries of a device.
-        <SafeAreaView style={[styles.container, themeStyles.appSafeAreaContainer]}>
+        <SafeAreaView style={themeStyles.appSafeAreaContainer}>
             {/* AppbarComponent is a custom component for the app's header bar. */}
             <AppbarComponent title={t('publictransportticket:title')} />
 
@@ -123,54 +260,80 @@ export default function PublicTransportTicketView() {
                 {
                     user
                         ? <ScrollView
-                            style={
-                                {
-                                    padding: '10%',
-                                }
-                            }
+                            style={styles.scrollView}
+                            contentContainerStyle={styles.scrollViewContent}
                             refreshControl={
                                 <RefreshControl
                                     refreshing={refreshingTicketScrollView}
                                     onRefresh={onRefreshTicketScrollView}
+                                    tintColor={colors.loadingIndicator}
+                                    colors={[colors.loadingIndicator]}
                                 />
                             }
                         >
                             {
                                 ticketBarcode
                                     ? <>
-                                        <View>
+                                        <View style={styles.titleRow}>
+                                            <Text style={styles.title} accessibilityRole='header'>
+                                                {t('publictransportticket:ticketName')}
+                                            </Text>
+                                            <StatusPill status={validity.status} styles={styles} />
+                                        </View>
+
+                                        <Card style={[styles.barcodeCard, { width: barcodeSize, height: barcodeSize }]}>
                                             <Image
-                                                style={{
-                                                    // Der Barcode soll die Hälfte der Bildschirmhöhe ausfüllen.
-                                                    height: windowHeight / 2,
-                                                    width: '100%',
-                                                }}
+                                                style={styles.barcodeImage}
                                                 source={{ uri: ticketBarcode }}
                                                 // Barcode soll auf die passende Größe angepasst und zentriert werden.
-                                                // Beim anpassen, wird das Seitenverhältnis beibehalten.
-                                                resizeMode='center'
+                                                // Beim Anpassen wird das Seitenverhältnis beibehalten.
+                                                resizeMode='contain'
+                                                accessible={true}
+                                                accessibilityLabel={t('accessibility:publictransportticket.barcode')}
                                             />
-                                        </View>
-                                        <Text>
-                                            <Text
-                                                style={styles.infoName}
-                                            >
-                                                Inhaber:
-                                            </Text>
-                                            {ticketOwner}
-                                        </Text>
-                                        {
-                                            localizedTicketValidFrom && localizedTicketValidTo
-                                                ? <Text>
-                                                    <Text
-                                                        style={styles.infoName}
-                                                    >
-                                                        Gültigkeit:
-                                                    </Text>
-                                                    {localizedTicketValidFrom} - {localizedTicketValidTo}
+                                        </Card>
+
+                                        <View style={styles.details}>
+                                            <View>
+                                                <Text style={styles.label}>
+                                                    {t('publictransportticket:holder')}
                                                 </Text>
-                                                : null
-                                        }
+                                                <Text style={styles.holderName}>
+                                                    {ticketOwner}
+                                                </Text>
+                                            </View>
+                                            {
+                                                formattedTicketValidFrom && formattedTicketValidTo
+                                                    ? <View style={styles.datesRow}>
+                                                        <View style={styles.dateColumn}>
+                                                            <Text style={styles.label}>
+                                                                {t('publictransportticket:validFrom')}
+                                                            </Text>
+                                                            <Text style={styles.dateValue}>
+                                                                {formattedTicketValidFrom}
+                                                            </Text>
+                                                        </View>
+                                                        <View style={styles.dateColumn}>
+                                                            <Text style={styles.label}>
+                                                                {t('publictransportticket:validTo')}
+                                                            </Text>
+                                                            <Text style={styles.dateValue}>
+                                                                {formattedTicketValidTo}
+                                                            </Text>
+                                                        </View>
+                                                    </View>
+                                                    : null
+                                            }
+                                            <ValidityProgress validity={validity} styles={styles} />
+                                            <View style={styles.hintRow}>
+                                                <IconsOpenasist icon='photo-id' size={20} color={colors.textLighter} />
+                                                <Text style={styles.hintText}>
+                                                    {t('publictransportticket:photoIdHint')}
+                                                </Text>
+                                            </View>
+                                        </View>
+
+                                        <PullToRefreshHint styles={styles} />
                                     </>
                                     : null
                             }
